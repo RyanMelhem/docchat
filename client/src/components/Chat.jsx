@@ -1,10 +1,18 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function Chat({ documentId }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+    // load the saved conversation whenever the active document changes
+  useEffect(() => {
+    if (!documentId) return;                       // nothing to load yet
+    fetch(`/api/history?documentId=${documentId}`, { credentials: 'include' })
+      .then((r) => r.json())
+      .then((data) => setMessages(data.history.map((m) => ({ role: m.role, text: m.text }))));
+  }, [documentId]);                                // re-run when documentId changes
 
   async function send(e) {
     e.preventDefault();
